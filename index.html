@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Office Clicker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 6px;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 8px;
+            border-radius: 4px;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .main-button {
+            width: 100%;
+            padding: 32px 16px;
+            font-size: 18px;
+            font-weight: 600;
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .main-button:active {
+            transform: scale(0.98);
+            background: #357abd;
+        }
+
+        .main-button:hover {
+            background: #357abd;
+        }
+
+        .section-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #999;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .upgrades {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .upgrade {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upgrade:hover:not(:disabled) {
+            background: #f0f0f0;
+            border-color: #ccc;
+        }
+
+        .upgrade.affordable {
+            border-color: #4a90e2;
+            background: #f0f7ff;
+        }
+
+        .upgrade.affordable:hover {
+            background: #e6f2ff;
+            border-color: #2e5ba8;
+        }
+
+        .upgrade:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .upgrade-info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .upgrade-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .upgrade-desc {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .upgrade-cost {
+            font-size: 12px;
+            font-weight: 700;
+            color: #4a90e2;
+            text-align: right;
+            min-width: 60px;
+        }
+
+        .upgrade.affordable .upgrade-cost {
+            color: #2e5ba8;
+        }
+
+        .achievements {
+            background: #fffbf0;
+            border: 1px solid #f0e6d2;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .achievement {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 6px;
+            padding: 6px;
+            background: #fff;
+            border-radius: 4px;
+            border-left: 3px solid #f4a261;
+        }
+
+        .achievement.unlocked {
+            background: #fff;
+            border-left-color: #2a9d8f;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .achievement:last-child {
+            margin-bottom: 0;
+        }
+
+        .footer {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .btn-small {
+            flex: 1;
+            padding: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        .btn-small:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-small:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 Office Clicker</h1>
+            <p class="subtitle">A game about doing boring work</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">Tasks</div>
+                <div class="stat-value" id="taskCount">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Per Click</div>
+                <div class="stat-value" id="perClick">1</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Per Second</div>
+                <div class="stat-value" id="perSecond">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Level</div>
+                <div class="stat-value" id="level">1</div>
+
+            </div>
+        </div>
+
+        <button class="main-button" id="clickBtn">Click to Work</button>
+
+        <div class="section-title">Upgrades</div>
+        <div class="upgrades" id="upgradesContainer"></div>
+
+        <div class="section-title">Achievements</div>
+        <div class="achievements" id="achievementsContainer"></div>
+
+        <div class="footer">
+            <button class="btn-small" id="saveBtn">Save</button>
+            <button class="btn-small" id="loadBtn">Load</button>
+            <button class="btn-small" id="resetBtn">Reset</button>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        const game = {
+            tasks: 0,
+            perClick: 1,
+            perSecond: 0,
+            level: 1,
+            totalClicks: 0,
+            upgrades: [
+                {
+                    id: 'coffee',
+                    name: 'Coffee Machine',
+                    description: '+1 task per click',
+                    cost: 10,
+                    purchased: false,
+                    effect: () => game.perClick += 1
+                },
+                {
+                    id: 'assistant',
+                    name: 'Intern',
+                    description: '+1 task per second',
+                    cost: 50,
+                    purchased: false,
+                    effect: () => game.perSecond += 1
+                },
+                {
+                    id: 'automation',
+                    name: 'Spreadsheet Formula',
+                    description: '+2 tasks per click',
+                    cost: 150,
+                    purchased: false,
+                    effect: () => game.perClick += 2
+                },
+                {
+                    id: 'team',
+                    name: 'Hire Team',
+                    description: '+5 tasks per second',
+                    cost: 500,
+                    purchased: false,
+                    effect: () => game.perSecond += 5
+                },
+                {
+                    id: 'robot',
+                    name: 'Bot Network',
+                    description: '+10 tasks per second',
+                    cost: 2000,
+                    purchased: false,
+                    effect: () => game.perSecond += 10
+                },
+                {
+                    id: 'quantum',
+                    name: 'Quantum Computer',
+                    description: '+50 tasks per click',
+                    cost: 10000,
+                    purchased: false,
+                    effect: () => game.perClick += 50
+                }
+            ],
+            achievements: [
+                {
+                    id: 'start',
+                    name: 'Getting Started',
+                    description: 'Click 1 time',
+                    unlocked: false,
+                    check: () => game.totalClicks >= 1
+                },
+                {
+                    id: 'hundred',
+                    name: 'Busy Day',
+                    description: 'Accumulate 100 tasks',
+                    unlocked: false,
+                    check: () => game.tasks >= 100
+                },
+                {
+                    id: 'thousand',
+                    name: 'Hard Worker',
+                    description: 'Accumulate 1000 tasks',
+                    unlocked: false,
+                    check: () => game.tasks >= 1000
+                },
+                {
+                    id: 'upgrade5',
+                    name: 'Millionaire',
+                    description: 'Purchase 5 upgrades',
+                    unlocked: false,
+                    check: () => game.upgrades.filter(u => u.purchased).length >= 5
+                },
+                {
+                    id: 'clickmaster',
+                    name: 'Click Master',
+                    description: 'Click 1000 times',
+                    unlocked: false,
+                    check: () => game.totalClicks >= 1000
+                },
+                {
+                    id: 'passive',
+                    name: 'Passive Income',
+                    description: 'Earn 100 tasks per second',
+                    unlocked: false,
+                    check: () => game.perSecond >= 100
+                }
+            ]
+        };
+
+        // DOM elements
+        const taskCountEl = document.getElementById('taskCount');
+        const perClickEl = document.getElementById('perClick');
+        const perSecondEl = document.getElementById('perSecond');
+        const levelEl = document.getElementById('level');
+        const clickBtn = document.getElementById('clickBtn');
+        const upgradesContainer = document.getElementById('upgradesContainer');
+        const achievementsContainer = document.getElementById('achievementsContainer');
+        const saveBtn = document.getElementById('saveBtn');
+        const loadBtn = document.getElementById('loadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // Click handler
+        clickBtn.addEventListener('click', () => {
+            game.tasks += game.perClick;
+            game.totalClicks += 1;
+            game.level = Math.floor(game.tasks / 500) + 1;
+            updateUI();
+            checkAchievements();
+        });
+
+        // Auto-increment
+        setInterval(() => {
+            game.tasks += game.perSecond;
+            updateUI();
+            checkAchievements();
+        }, 1000);
+
+        // Update UI
+        function updateUI() {
+            taskCountEl.textContent = Math.floor(game.tasks).toLocaleString();
+            perClickEl.textContent = game.perClick.toLocaleString();
+            perSecondEl.textContent = game.perSecond.toLocaleString();
+            levelEl.textContent = game.level;
+            renderUpgrades();
+        }
+
+        // Render upgrades
+        function renderUpgrades() {
+            upgradesContainer.innerHTML = '';
+            game.upgrades.forEach(upgrade => {
+                const btn = document.createElement('button');
+                btn.className = 'upgrade';
+                if (game.tasks >= upgrade.cost && !upgrade.purchased) {
+                    btn.classList.add('affordable');
+                }
+                if (upgrade.purchased) {
+                    btn.disabled = true;
+                }
+
+                btn.innerHTML = `
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">${upgrade.name}</div>
+                        <div class="upgrade-desc">${upgrade.description}</div>
+                    </div>
+                    <div class="upgrade-cost">${upgrade.purchased ? '✓' : upgrade.cost}</div>
+                `;
+
+                btn.addEventListener('click', () => {
+                    if (!upgrade.purchased && game.tasks >= upgrade.cost) {
+                        game.tasks -= upgrade.cost;
+                        upgrade.purchased = true;
+                        upgrade.effect();
+                        updateUI();
+                        checkAchievements();
+                    }
+                });
+
+                upgradesContainer.appendChild(btn);
+            });
+        }
+
+        // Check achievements
+        function checkAchievements() {
+            game.achievements.forEach(achievement => {
+                if (!achievement.unlocked && achievement.check()) {
+                    achievement.unlocked = true;
+                }
+            });
+            renderAchievements();
+        }
+
+        // Render achievements
+        function renderAchievements() {
+            achievementsContainer.innerHTML = '';
+            game.achievements.forEach(achievement => {
+                const div = document.createElement('div');
+                div.className = 'achievement';
+                if (achievement.unlocked) {
+                    div.classList.add('unlocked');
+                }
+                div.innerHTML = `${achievement.unlocked ? '🏆' : '◻'} ${achievement.name} — ${achievement.description}`;
+                achievementsContainer.appendChild(div);
+            });
+        }
+
+        // Save/Load
+        function saveGame() {
+            const saveData = {
+                tasks: game.tasks,
+                perClick: game.perClick,
+                perSecond: game.perSecond,
+                level: game.level,
+                totalClicks: game.totalClicks,
+                upgrades: game.upgrades.map(u => ({ id: u.id, purchased: u.purchased })),
+                achievements: game.achievements.map(a => ({ id: a.id, unlocked: a.unlocked }))
+            };
+            localStorage.setItem('officeClickerSave', JSON.stringify(saveData));
+            alert('Game saved!');
+        }
+
+        function loadGame() {
+            const saveData = localStorage.getItem('officeClickerSave');
+            if (!saveData) {
+                alert('No save found!');
+                return;
+            }
+            const data = JSON.parse(saveData);
+            game.tasks = data.tasks;
+            game.perClick = data.perClick;
+            game.perSecond = data.perSecond;
+            game.level = data.level;
+            game.totalClicks = data.totalClicks;
+
+            data.upgrades.forEach(saved => {
+                const upgrade = game.upgrades.find(u => u.id === saved.id);
+                if (upgrade) upgrade.purchased = saved.purchased;
+            });
+
+            data.achievements.forEach(saved => {
+                const achievement = game.achievements.find(a => a.id === saved.id);
+                if (achievement) achievement.unlocked = saved.unlocked;
+            });
+
+            updateUI();
+            checkAchievements();
+            alert('Game loaded!');
+        }
+
+        function resetGame() {
+            if (confirm('Are you sure? This cannot be undone.')) {
+                game.tasks = 0;
+                game.perClick = 1;
+                game.perSecond = 0;
+                game.level = 1;
+                game.totalClicks = 0;
+                game.upgrades.forEach(u => u.purchased = false);
+                game.achievements.forEach(a => a.unlocked = false);
+                localStorage.removeItem('officeClickerSave');
+                updateUI();
+                checkAchievements();
+            }
+        }
+
+        // Event listeners
+        saveBtn.addEventListener('click', saveGame);
+        loadBtn.addEventListener('click', loadGame);
+        resetBtn.addEventListener('click', resetGame);
+
+        // Initial render
+        updateUI();
+        checkAchievements();
+    </script>
+</body>
+</html>
